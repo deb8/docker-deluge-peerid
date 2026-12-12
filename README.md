@@ -75,23 +75,49 @@ The installer copies the plugin but does not automatically enable it.
 
 ## RPC API
 
-### Method
+The plugin exposes the `peerid.peerid_get` method through the Deluge Web JSON API.
 
-```text
-peerid.peerid_get
+### Authentication
+
+First, authenticate with Deluge Web and save the session cookie:
+
+```bash
+curl -s -c /tmp/deluge-cookies \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "method": "auth.login",
+    "params": ["YOUR_DELUGE_WEB_PASSWORD"],
+    "id": 1
+  }' \
+  http://127.0.0.1:8112/json
 ```
 
-### Example Request
+Replace YOUR_DELUGE_WEB_PASSWORD with your Deluge Web password.
+
+A successful response contains:
 
 ```json
-{
-  "method": "peerid.peerid_get",
-  "params": [],
-  "id": 3
-}
+{"result": true, "error": null, "id": 1}
 ```
 
-### Example Response
+### Retrieve the peer ID
+
+Execute the plugin RPC method using the authenticated session:
+
+```bash
+curl -s -b /tmp/deluge-cookies \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "method": "peerid.peerid_get",
+    "params": [],
+    "id": 3
+  }' \
+  http://127.0.0.1:8112/json
+```
+
+Replace the URL with your Deluge Web address if accessing it remotely.
+
+### Example response
 
 ```json
 {
@@ -105,23 +131,25 @@ peerid.peerid_get
 }
 ```
 
-## Peer ID Formats
+### Response fields
 
 | Field | Description |
 |---|---|
 | `peer_id_hex` | 40 hexadecimal characters representing the 20-byte peer ID |
-| `peer_id_ascii` | ASCII representation of the 20-byte peer ID |
-| `peer_id_length` | Peer ID length in bytes; expected value is 20 |
+| `peer_id_ascii` | ASCII representation of the peer ID |
+| `peer_id_length` | Peer ID length in bytes (expected: 20) |
 
-### Using the Peer ID in HTTP Announce Requests
+### Using the peer ID in an announce request
 
-Use `peer_id_hex` when constructing an HTTP announce request that expects a hexadecimal peer ID.
+Use `peer_id_hex` when constructing an HTTP announce request that expects the peer ID as 40 hexadecimal characters.
 
-Example:
+For example:
 
 ```text
 peer_id=2d4445323230732d742d63356a736a79217a6161
 ```
+
+The hexadecimal representation encodes the original 20-byte peer ID.
 
 ## Compatibility
 
