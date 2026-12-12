@@ -1,17 +1,17 @@
-Deluge PeerID
+Docker Deluge PeerID
 
-![Build](https://github.com/deb8/docker-deluge-peerid/actions/workflows/build-plugin.yml/badge.svg) ![Latest Release](https://img.shields.io/github/v/release/deb8/docker-deluge-peerid) ![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)
+!Build ![Latest Release](https://img.shields.io/github/v/release/deb8/docker-deluge-peerid) !License
 
 A lightweight Deluge Core plugin that retrieves the actual 20-byte BitTorrent peer ID from the running libtorrent session.
 
 Features
-Reads the existing Deluge session.
-Returns the full 20-byte peer ID.
+Reads the existing Deluge libtorrent session.
+Retrieves the actual 20-byte peer ID.
 Provides hexadecimal and ASCII representations.
 Exposes an RPC method: peerid.peerid_get.
 Validates the returned peer ID length.
-No separate libtorrent session is created.
-Tested environment
+Does not create a separate libtorrent session.
+Tested Environment
 Component	Version
 Deluge	2.2.0
 libtorrent	2.0.13
@@ -19,47 +19,44 @@ Python	3.12
 Docker image	LinuxServer.io
 Download
 
-Download the latest plugin:
+Latest release:
 
-Download PeerID Python 3.12 egg
+Download PeerID Python 3.12 (.egg)
 
-All releases:
-https://github.com/deb8/docker-deluge-peerid/releases
+View all releases
 
 Installation
 LinuxServer.io Docker
 
-Download the .egg from Releases and run:
+Download the .egg file from the Releases page and copy it into your Deluge container:
 
 bash
 docker cp PeerID-0.2.0-py3.12.egg deluge:/config/plugins/
-docker exec -u root deluge chown abc:users /config/plugins/PeerID-0.2.0-py3.12.egg
+
+docker exec -u root deluge chown abc:users \
+  /config/plugins/PeerID-0.2.0-py3.12.egg
 
 
 Then:
 
 Open Deluge Web.
-Open Preferences.
-Select Plugins.
+Navigate to Preferences → Plugins.
 Enable PeerID.
-Automated installation
+Verify that the plugin remains enabled after restarting Deluge.
+Automated Installation
+
+The repository includes an installation script that downloads the latest release and installs it into your Deluge container.
+
 bash
 chmod +x install.sh
 ./install.sh
 
-
-The installer downloads the latest release and copies it into the Deluge container.
-
 RPC API
-
-Method:
-
+Method
 text
 peerid.peerid_get
 
-
-Example request:
-
+Example Request
 json
 {
   "method": "peerid.peerid_get",
@@ -67,9 +64,7 @@ json
   "id": 3
 }
 
-
-Example response:
-
+Example Response
 json
 {
   "result": {
@@ -81,28 +76,39 @@ json
   "id": 3
 }
 
-Peer ID formats
+Peer ID Formats
 Field	Description
-peer_id_hex	40 hexadecimal characters
+peer_id_hex	40 hexadecimal characters representing the 20-byte peer ID
 peer_id_ascii	20-byte ASCII representation
-peer_id_length	Expected value: 20
+peer_id_length	Peer ID length in bytes (expected: 20)
 
-Use the hexadecimal representation when constructing an announce request that expects hex-encoded peer ID data.
+Using the peer ID in announce requests
+
+Use peer_id_hex when constructing an HTTP announce request that expects the peer ID as 40 hexadecimal characters.
+
+For example:
+
+text
+peer_id=2d4445323230732d742d63356a736a79217a6161
 
 Compatibility
 
-Currently tested with Deluge 2.2.0, libtorrent 2.0.13 and Python 3.12.
+Currently tested with:
 
-Other versions are not yet verified.
+Deluge 2.2.0
+libtorrent 2.0.13
+Python 3.12
+LinuxServer.io Deluge Docker image
+
+Other versions have not yet been verified.
 
 Security
 
 The plugin exposes peer ID information through Deluge RPC.
 
-Protect your Deluge Web interface and daemon RPC connection with authentication. Do not expose RPC endpoints publicly.
-
-Never publish authentication credentials, cookies or private configuration files.
-
+Protect your Deluge Web interface and daemon RPC connection with authentication.
+Do not expose RPC endpoints publicly.
+Never publish authentication credentials, cookies, or private configuration files.
 License
 
-GPL-3.0-or-later.
+GPL-3.0-or-later. See LICENSE.
